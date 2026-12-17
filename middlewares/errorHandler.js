@@ -30,7 +30,9 @@ function errorHandler(err, req, res, next) {
 
   // 5. galat yang dilempar sengaja (mis. 404 data tidak ditemukan)
   if (err.status) {
-    return res.status(err.status).json({ message: err.message });
+    const body = { message: err.message };
+    if (err.detail) body.detail = err.detail;
+    return res.status(err.status).json(body);
   }
 
   // 6. galat tak terduga

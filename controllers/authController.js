@@ -5,6 +5,13 @@ const User = require('../models/User')
 exports.register = async (req, res) => {
   const { username, password } = req.body
 
+  if (!username || !password) {
+    const err = new Error('Data tidak valid')
+    err.status = 400
+    err.detail = ['username dan password wajib diisi']
+    throw err
+  }
+
   // role sengaja diabaikan: peran ditentukan server, bukan dari body
   const hash = await bcrypt.hash(password, 10)
   const user = await User.create({ username, password: hash })
