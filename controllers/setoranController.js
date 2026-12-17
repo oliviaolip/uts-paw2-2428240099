@@ -14,8 +14,19 @@ function pickTopicFields(body = {}) {
 
 
 exports.create = async (req, res) => {
-  const data = await Setoran.create(pickTopicFields(req.body));
+  const data = await Setoran.create({
+    ...pickTopicFields(req.body),
+    dibuatOleh: req.user && req.user.id, // pemilik dicatat dari token, bukan body
+  });
   res.status(201).json(data);
+};
+
+// GET /setoran/saya -> hanya setoran yang dicatat pengguna ini (wajib login)
+exports.listSaya = async (req, res) => {
+  const data = await Setoran.find({ dibuatOleh: req.user.id })
+    .sort({ createdAt: -1 })
+    .populate('posBankSampahId', 'kode nama');
+  res.status(200).json(data);
 };
 
 

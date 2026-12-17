@@ -5,6 +5,7 @@ const hanyaRole = require('../middlewares/hanyaRole');
 
 // publik
 router.get('/', ctrl.list);
+router.get('/saya', verifyToken, ctrl.listSaya);
 router.get('/:id', ctrl.detail);
 
 // wajib login (user atau admin)

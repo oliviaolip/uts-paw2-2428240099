@@ -27,6 +27,8 @@ const setoranSchema = new mongoose.Schema(
       ref: 'PosBankSampah',
       required: [true, 'posBankSampahId wajib diisi']
     },
+    // pengguna yang mencatat; dipakai untuk memisahkan setoran pribadi vs semua
+    dibuatOleh: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     createdAt: { type: Date, default: Date.now }
   },
   { versionKey: false }
