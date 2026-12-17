@@ -12,13 +12,13 @@ function pickTopicFields(body = {}) {
   return hasil; // field di luar tabel topik otomatis diabaikan
 }
 
-// POST /setoran -> 201
+
 exports.create = async (req, res) => {
   const data = await Setoran.create(pickTopicFields(req.body));
   res.status(201).json(data);
 };
 
-// GET /setoran?jenisSampah=...&sort=beratKg -> 200
+
 exports.list = async (req, res) => {
   const filter = {};
   for (const key of FIELD_FILTER) {

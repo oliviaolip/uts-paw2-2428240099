@@ -1,9 +1,8 @@
-// Rute tidak dikenal -> 404
 function notFoundHandler(req, res) {
   res.status(404).json({ message: `Rute ${req.method} ${req.originalUrl} tidak ditemukan` });
 }
 
-// Penanganan galat terpusat (wajib 4 parameter)
+
 function errorHandler(err, req, res, next) {
   // 1. body JSON rusak (dilempar express.json)
   if (err.type === 'entity.parse.failed' || (err instanceof SyntaxError && 'body' in err)) {
