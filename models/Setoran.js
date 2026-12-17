@@ -6,7 +6,8 @@ const setoranSchema = new mongoose.Schema(
       type: String,
       required: [true, 'noSetoran wajib diisi'],
       unique: true,
-      trim: true
+      trim: true,
+      uppercase: true
     },
     namaNasabah: { type: String, required: [true, 'namaNasabah wajib diisi'], trim: true },
     beratKg: {
