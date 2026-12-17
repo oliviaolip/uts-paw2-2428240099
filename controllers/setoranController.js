@@ -43,3 +43,30 @@ exports.detail = async (req, res) => {
   }
   res.status(200).json(data);
 };
+
+// PUT /setoran/:id -> 200 data baru (setelah login)
+exports.update = async (req, res) => {
+  const data = await Setoran.findByIdAndUpdate(
+    req.params.id,
+    pickTopicFields(req.body),
+    { new: true, runValidators: true }
+  ).populate('posBankSampahId', 'kode nama');
+
+  if (!data) {
+    const err = new Error('Data setoran tidak ditemukan');
+    err.status = 404;
+    throw err;
+  }
+  res.status(200).json(data);
+};
+
+// DELETE /setoran/:id -> 204 (khusus admin)
+exports.remove = async (req, res) => {
+  const data = await Setoran.findByIdAndDelete(req.params.id);
+  if (!data) {
+    const err = new Error('Data setoran tidak ditemukan');
+    err.status = 404;
+    throw err;
+  }
+  res.status(204).end();
+};

@@ -39,3 +39,8 @@ exports.login = async (req, res) => {
 
   res.status(200).json({ token, role: user.role, username: user.username })
 }
+
+// GET /auth/me -> data pengguna dari token (setelah verifyToken)
+exports.me = async (req, res) => {
+  res.status(200).json({ id: req.user.id, username: req.user.username, role: req.user.role })
+}
