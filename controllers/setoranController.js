@@ -4,6 +4,16 @@ const FIELD_TOPIC = ['noSetoran', 'namaNasabah', 'beratKg', 'jenisSampah', 'loka
 const FIELD_FILTER = ['jenisSampah', 'namaNasabah', 'noSetoran'];
 const FIELD_SORT = ['beratKg', 'namaNasabah', 'noSetoran', 'jenisSampah', 'createdAt'];
 
+// Nomor otomatis: lanjutan dari angka terbesar yang sudah ada (ST001, ST002, ...)
+async function nomorSetoranBerikutnya() {
+  const daftar = await Setoran.find({ noSetoran: /^ST\d+$/ }).select('noSetoran').lean();
+  const terbesar = daftar.reduce(
+    (maks, s) => Math.max(maks, Number(String(s.noSetoran).slice(2)) || 0),
+    0
+  );
+  return `ST${String(terbesar + 1).padStart(3, '0')}`;
+}
+
 function pickTopicFields(body = {}) {
   const hasil = {};
   for (const key of FIELD_TOPIC) {
@@ -14,10 +24,27 @@ function pickTopicFields(body = {}) {
 
 
 exports.create = async (req, res) => {
-  const data = await Setoran.create({
-    ...pickTopicFields(req.body),
-    dibuatOleh: req.user && req.user.id, // pemilik dicatat dari token, bukan body
-  });
+  const body = pickTopicFields(req.body);
+
+  // noSetoran boleh dikirim manual (mis. Postman); kalau kosong dibuat otomatis
+  if (!body.noSetoran) body.noSetoran = await nomorSetoranBerikutnya();
+
+  let data;
+  try {
+    data = await Setoran.create({
+      ...body,
+      dibuatOleh: req.user && req.user.id, // pemilik dicatat dari token, bukan body
+    });
+  } catch (err) {
+    // dua permintaan bersamaan bisa dapat nomor sama -> ambil nomor baru sekali lagi
+    if (err.code === 11000 && !req.body.noSetoran) {
+      body.noSetoran = await nomorSetoranBerikutnya();
+      data = await Setoran.create({ ...body, dibuatOleh: req.user && req.user.id });
+    } else {
+      throw err;
+    }
+  }
+
   res.status(201).json(data);
 };
 
