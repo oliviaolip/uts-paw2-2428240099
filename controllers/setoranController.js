@@ -38,9 +38,14 @@ exports.list = async (req, res) => {
     }
   }
 
-  const sort = FIELD_SORT.includes(req.query.sort) ? { [req.query.sort]: 1 } : {};
+  // awalan '-' berarti urut turun (pola pertemuan 3); bidang di luar daftar diabaikan
+  const bidang = String(req.query.sort || '').replace(/^-/, '');
+  const arah = String(req.query.sort || '').startsWith('-') ? -1 : 1;
+  const sort = FIELD_SORT.includes(bidang) ? { [bidang]: arah } : {};
 
-  const data = await Setoran.find(filter).sort(sort);
+  const data = await Setoran.find(filter)
+    .sort(sort)
+    .populate('posBankSampahId', 'kode nama');
   res.status(200).json(data); // tidak ada data cocok -> []
 };
 
